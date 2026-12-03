@@ -12,14 +12,9 @@ endif()
 
 find_package(GTest CONFIG QUIET)
 if(NOT GTest_FOUND)
-  message(STATUS "GoogleTest not found: downloading it")
-  set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
-  set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
-  FetchContent_Declare(googletest
-    GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG f8d7d77c06936315286eb55f8de22cd23c188571  # v1.14.0
-  )
-  FetchContent_MakeAvailable(googletest)
+  message(STATUS "GoogleTest not found: the tests are not built "
+    "(to build them, install it once: sudo apt install libgtest-dev)")
+  return()
 endif()
 include(GoogleTest)
 

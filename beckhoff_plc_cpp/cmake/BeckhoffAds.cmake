@@ -1,15 +1,18 @@
 # Provides the target `beckhoff_plc_ads`: Beckhoff's ADS library
 # (https://github.com/Beckhoff/ADS), the same library pyads uses on Linux.
 #
-# By default the pinned version below is downloaded and compiled as a static
-# library. Alternatives:
-#  - offline builds: -DFETCHCONTENT_SOURCE_DIR_BECKHOFF_ADS=/path/to/ADS (a checkout)
+# By default it is compiled as a static library from the copy in
+# third_party/ADS (see its README), so building needs no internet access.
+# Alternatives:
+#  - other sources: -DBECKHOFF_PLC_ADS_SOURCE_DIR=/path/to/ADS (a checkout)
 #  - an installed upstream library: -DBECKHOFF_PLC_USE_SYSTEM_ADS=ON (find_package(Ads))
 #
 # The upstream CMakeLists.txt needs CMake >= 3.23 and builds tools and tests,
 # so the library sources are compiled here instead.
 
-option(BECKHOFF_PLC_USE_SYSTEM_ADS "Use an installed Beckhoff ADS library (find_package(Ads)) instead of the pinned one" OFF)
+option(BECKHOFF_PLC_USE_SYSTEM_ADS "Use an installed Beckhoff ADS library (find_package(Ads)) instead of third_party/ADS" OFF)
+set(BECKHOFF_PLC_ADS_SOURCE_DIR "${PROJECT_SOURCE_DIR}/third_party/ADS" CACHE PATH
+  "Beckhoff ADS sources: third_party/ADS or a checkout of https://github.com/Beckhoff/ADS")
 
 set(BECKHOFF_PLC_ADS_FIND_DEPENDENCY "")
 
@@ -21,18 +24,9 @@ if(BECKHOFF_PLC_USE_SYSTEM_ADS)
   return()
 endif()
 
-include(FetchContent)
-FetchContent_Declare(beckhoff_ads
-  GIT_REPOSITORY https://github.com/Beckhoff/ADS.git
-  GIT_TAG 24e598a113edfdc0d34414bfefb847930d94cb87  # 113.0.36-1
-  # Only download: the sources are compiled below, not with the upstream CMakeLists.txt.
-  SOURCE_SUBDIR _beckhoff_plc_sources_only
-)
-FetchContent_MakeAvailable(beckhoff_ads)
-
-set(_ads_dir "${beckhoff_ads_SOURCE_DIR}/AdsLib")
+set(_ads_dir "${BECKHOFF_PLC_ADS_SOURCE_DIR}/AdsLib")
 if(NOT EXISTS "${_ads_dir}/standalone/AdsLib.cpp")
-  message(FATAL_ERROR "Beckhoff ADS sources not found in ${beckhoff_ads_SOURCE_DIR}")
+  message(FATAL_ERROR "Beckhoff ADS sources not found in ${BECKHOFF_PLC_ADS_SOURCE_DIR} (BECKHOFF_PLC_ADS_SOURCE_DIR)")
 endif()
 
 # Standalone (non-TwinCAT router) variant: what is needed for ADS client

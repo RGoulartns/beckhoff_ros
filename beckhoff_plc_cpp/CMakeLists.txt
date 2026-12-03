@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.18)  # FetchContent SOURCE_SUBDIR
+cmake_minimum_required(VERSION 3.18)
 project(beckhoff_plc VERSION 1.0.0 LANGUAGES CXX)
 
 if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
@@ -12,35 +12,28 @@ else()
   set(_beckhoff_plc_tests_default ${_beckhoff_plc_top_level})
 endif()
 
-option(BECKHOFF_PLC_BUILD_TESTS "Build the tests" ${_beckhoff_plc_tests_default})
+option(BECKHOFF_PLC_BUILD_TESTS "Build the tests (needs GoogleTest)" ${_beckhoff_plc_tests_default})
 option(BECKHOFF_PLC_BUILD_EXAMPLES "Build the examples" ${_beckhoff_plc_top_level})
 option(BECKHOFF_PLC_BUILD_BENCHMARKS "Build the latency benchmark" OFF)
 
 if(_beckhoff_plc_top_level AND NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
-if(POLICY CMP0135)
-  cmake_policy(SET CMP0135 NEW)  # timestamps of downloaded archives
-endif()
-
-include(FetchContent)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 find_package(Threads REQUIRED)
 
 # ---- Dependencies -----------------------------------------------------------
+# Nothing is downloaded: the ADS library is in third_party/ADS and
+# nlohmann_json must be installed (once).
 
-# nlohmann_json >= 3.9 (ordered_json): Ubuntu/ROS package nlohmann-json3-dev,
-# downloaded when not installed.
+# nlohmann_json >= 3.9 (ordered_json)
 find_package(nlohmann_json 3.9 CONFIG QUIET)
 if(NOT nlohmann_json_FOUND)
-  message(STATUS "nlohmann_json not found: downloading it")
-  set(JSON_Install ON CACHE INTERNAL "")
-  FetchContent_Declare(nlohmann_json
-    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
-    URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
-  )
-  FetchContent_MakeAvailable(nlohmann_json)
+  message(FATAL_ERROR "nlohmann_json >= 3.9 not found. Install it once:\n"
+    "  Ubuntu/Debian: sudo apt install nlohmann-json3-dev\n"
+    "  ROS workspace: rosdep install --from-paths src --ignore-src -y\n"
+    "or set nlohmann_json_DIR to the directory of nlohmann_jsonConfig.cmake.")
 endif()
 
 include(cmake/BeckhoffAds.cmake)

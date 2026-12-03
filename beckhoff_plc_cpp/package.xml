@@ -8,7 +8,6 @@
   <license>MIT</license>
 
   <buildtool_depend>cmake</buildtool_depend>
-  <buildtool_depend>git</buildtool_depend>
   <depend>nlohmann-json-dev</depend>
   <test_depend>gtest</test_depend>
 

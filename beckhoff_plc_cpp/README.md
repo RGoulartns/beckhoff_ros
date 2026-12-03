@@ -165,9 +165,17 @@ thread, one at a time; keep them short. They may call `getVariable()` /
 
 ## Building
 
-Linux (or another POSIX system); CMake >= 3.18 and a C++17 compiler. The ADS
-library (pinned commit) and, when not installed, nlohmann_json (`apt install
-nlohmann-json3-dev`) and GoogleTest are downloaded by CMake.
+Linux (or another POSIX system); CMake >= 3.18 and a C++17 compiler. Building
+needs no internet access: Beckhoff's ADS library is included in
+`third_party/ADS` (version 113.0.36-1). Install these once:
+
+```sh
+sudo apt install nlohmann-json3-dev   # required
+sudo apt install libgtest-dev         # optional: without it the tests are skipped
+```
+
+(in a ROS workspace, `rosdep install --from-paths src --ignore-src -y` installs
+both).
 
 ```sh
 cd beckhoff_plc_cpp
@@ -177,9 +185,9 @@ cmake --install build --prefix /usr/local
 ```
 
 Then `find_package(beckhoff_plc)` and link `beckhoff_plc::beckhoff_plc`.
-Offline builds: `-DFETCHCONTENT_SOURCE_DIR_BECKHOFF_ADS=/path/to/ADS` (a
-checkout of https://github.com/Beckhoff/ADS), or
-`-DBECKHOFF_PLC_USE_SYSTEM_ADS=ON` for an installed ADS library.
+Other ADS sources: `-DBECKHOFF_PLC_ADS_SOURCE_DIR=/path/to/ADS` (a checkout of
+https://github.com/Beckhoff/ADS), or `-DBECKHOFF_PLC_USE_SYSTEM_ADS=ON` for an
+installed ADS library.
 
 ### In a ROS 2 workspace
 
